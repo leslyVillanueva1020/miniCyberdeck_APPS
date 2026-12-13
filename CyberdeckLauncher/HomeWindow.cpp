@@ -6,16 +6,25 @@
 #include <QLabel>
 #include <QDebug>
 #include <QMouseEvent>
+#include <QIcon>
+#include <QPixmap>
+#include <QSizePolicy>
 #include <QtGlobal>
 
-HomeWindow:: HomeWindow(QWidget* parent): QWidget(parent){
+HomeWindow::HomeWindow(QWidget* parent): QWidget(parent)
+{
     setFixedSize(480, 320);
+
+    // Root widget used by QSS for the underwater background
+    setObjectName("homeWindow");
+    setAttribute(Qt::WA_StyledBackground, true);
+
     pageStack = new QStackedWidget(this);
 
     page1 = new QWidget();
-    gridApps1 = new QGridLayout();
-
     page2 = new QWidget();
+
+    gridApps1 = new QGridLayout();
     gridApps2 = new QGridLayout();
 
     page1->setLayout(gridApps1);
@@ -24,79 +33,6 @@ HomeWindow:: HomeWindow(QWidget* parent): QWidget(parent){
     pageStack->addWidget(page1);
     pageStack->addWidget(page2);
 
-    page1->installEventFilter(this);
-    page2-> installEventFilter(this);
-    pageStack->installEventFilter(this);
-
-    mainLayout = new QVBoxLayout(this);
-    //12 pixels on left, 8 on top, 12 on right, 8 on bottom
-    mainLayout->setContentsMargins(12,8,12,8);
-    //4 pixels between main layouts children
-    mainLayout->setSpacing(4);
-    notesProcess = new QProcess(this);
-    terminalProcess = new QProcess(this);
-    systemProcess = new QProcess(this);
-
-    trackingSwipe = false;
-
-    // ================ HEADER =============================
-    QHBoxLayout* header = new QHBoxLayout();
-    header->setContentsMargins(4, 0, 4, 0);
-    header->setSpacing(8);
-    QLabel* appName = new QLabel("AQUARIUM LS");
-    QLabel* time = new QLabel("10:34 AM");
-    QLabel* battery = new QLabel("87%");
-    header->addWidget(appName);
-    header->addWidget(time);
-    header->addWidget(battery);
-
-
-    // ================ PAGE 1 =============================
-    QPushButton* btnOpenNotes = new QPushButton("Notes");
-    QPushButton* btnOpenMusic = new QPushButton("Music");
-    QPushButton* btnOpenBrowser = new QPushButton("Browser");
-    QPushButton* btnOpenSettings = new QPushButton("Settings");
-    gridApps1->addWidget(btnOpenNotes, 0,0); //0, 0 reams row 0 column 0
-    gridApps1->addWidget(btnOpenMusic, 0, 1);
-    gridApps1->addWidget(btnOpenBrowser, 1,0);
-    gridApps1->addWidget(btnOpenSettings,1, 1);
-
-    gridApps1->setContentsMargins(8, 8, 8, 8);
-    gridApps1->setHorizontalSpacing(12);
-    gridApps1->setVerticalSpacing(12);
-    
-    // ======================= PAGE 2 =============================
-    QPushButton* btnOpenTerminal = new QPushButton("Terminal");
-    gridApps2->addWidget(btnOpenTerminal, 0, 0);
-
-    gridApps2->setContentsMargins(8, 8, 8, 8);
-    gridApps2->setHorizontalSpacing(12);
-    gridApps2->setVerticalSpacing(12);
-
-
-    for(QWidget* widget: page1->findChildren<QWidget*>()){
-        widget->installEventFilter(this);
-    }
-
-    for(QWidget* widget: page2->findChildren<QWidget*>()){
-        widget->installEventFilter(this);
-    }
-    // ============ NAVIGATION TEMP =====================
-    QHBoxLayout* navigationLayout = new QHBoxLayout();
-    QPushButton* btnPrev = new QPushButton("<");
-    QPushButton* btnNext = new QPushButton(">");
-    QLabel* pageIndicator = new QLabel("● ○");
-
-    navigationLayout->addWidget(btnPrev);
-    navigationLayout->addWidget(pageIndicator);
-    navigationLayout->addWidget(btnNext);
-
-    //============= ADDING TO MAIN LAYOUT ========================
-    mainLayout->addLayout(header);
-    mainLayout->addWidget(pageStack);
-    mainLayout->addLayout(navigationLayout);
-
-    // set object names for styling
     pageStack->setObjectName("pageStack");
     pageStack->setAttribute(Qt::WA_StyledBackground, true);
 
@@ -106,65 +42,300 @@ HomeWindow:: HomeWindow(QWidget* parent): QWidget(parent){
     page1->setAttribute(Qt::WA_StyledBackground, true);
     page2->setAttribute(Qt::WA_StyledBackground, true);
 
+    page1->installEventFilter(this);
+    page2->installEventFilter(this);
+    pageStack->installEventFilter(this);
+
+    mainLayout = new QVBoxLayout(this);
+    mainLayout->setContentsMargins(12, 8, 12, 8);
+    mainLayout->setSpacing(4);
+
+    notesProcess = new QProcess(this);
+    terminalProcess = new QProcess(this);
+    systemProcess = new QProcess(this);
+
+    trackingSwipe = false;
+
+    // =====================================================
+    // HEADER
+    // =====================================================
+
+    QHBoxLayout* header = new QHBoxLayout();
+    header->setContentsMargins(4, 0, 4, 0);
+    header->setSpacing(8);
+
+    QLabel* appName = new QLabel("AQUARIUM LS");
+    QLabel* time = new QLabel("10:34 AM");
+    QLabel* battery = new QLabel("87%");
+
     appName->setObjectName("launcherTitle");
     time->setObjectName("statusTime");
     battery->setObjectName("statusBattery");
 
-    btnOpenNotes->setObjectName("appTile");
-    btnOpenMusic->setObjectName("appTile");
-    btnOpenBrowser->setObjectName("appTile");
-    btnOpenSettings->setObjectName("appTile");
-    btnOpenTerminal->setObjectName("appTile");
+    appName->setAlignment(Qt::AlignCenter);
+    time->setAlignment(Qt::AlignCenter);
+    battery->setAlignment(Qt::AlignCenter);
 
-    pageIndicator->setObjectName("pageIndicator");
+    /*
+     * The reference image only shows the AQUARIUM LS title.
+     * Keep time and battery available, but hide them for now.
+     * We can show them later if desired.
+     */
+    time->setVisible(false);
+    battery->setVisible(false);
+
+    header->addStretch();
+    header->addWidget(appName);
+    header->addStretch();
+
+    // =====================================================
+    // APP BUTTON SETUP
+    // =====================================================
+
+    auto configureAppButton =
+        [](QPushButton* button, const QString& iconPath)
+    {
+        button->setObjectName("appTile");
+
+        button->setIcon(QIcon(iconPath));
+        button->setIconSize(QSize(56, 56));
+
+        button->setFixedSize(205, 88);
+
+        button->setSizePolicy(
+            QSizePolicy::Fixed,
+            QSizePolicy::Fixed
+        );
+
+        button->setFocusPolicy(Qt::NoFocus);
+        button->setLayoutDirection(Qt::LeftToRight);
+    };
+
+    // =====================================================
+    // PAGE 1
+    // =====================================================
+
+    QPushButton* btnOpenNotes =
+        new QPushButton("Notes");
+
+    QPushButton* btnOpenMusic =
+        new QPushButton("Music");
+
+    QPushButton* btnOpenBrowser =
+        new QPushButton("Browser");
+
+    QPushButton* btnOpenSettings =
+        new QPushButton("Settings");
+
+    configureAppButton(
+        btnOpenNotes,
+        ":/assets/notes_icon.png"
+    );
+
+    configureAppButton(
+        btnOpenMusic,
+        ":/assets/music_icon.png"
+    );
+
+    configureAppButton(
+        btnOpenBrowser,
+        ":/assets/browser_icon.png"
+    );
+
+    configureAppButton(
+        btnOpenSettings,
+        ":/assets/settings_icon.png"
+    );
+
+    gridApps1->addWidget(btnOpenNotes, 0, 0);
+    gridApps1->addWidget(btnOpenMusic, 0, 1);
+    gridApps1->addWidget(btnOpenBrowser, 1, 0);
+    gridApps1->addWidget(btnOpenSettings, 1, 1);
+
+    gridApps1->setContentsMargins(8, 8, 8, 8);
+    gridApps1->setHorizontalSpacing(12);
+    gridApps1->setVerticalSpacing(12);
+    gridApps1->setAlignment(Qt::AlignCenter);
+
+    // =====================================================
+    // PAGE 2
+    // =====================================================
+
+    QPushButton* btnOpenTerminal =
+        new QPushButton("Terminal");
+
+    configureAppButton(
+        btnOpenTerminal,
+        ":/assets/terminal_icon.png"
+    );
+
+    gridApps2->addWidget(btnOpenTerminal, 0, 0);
+
+    gridApps2->setContentsMargins(8, 8, 8, 8);
+    gridApps2->setHorizontalSpacing(12);
+    gridApps2->setVerticalSpacing(12);
+    gridApps2->setAlignment(Qt::AlignCenter);
+
+    // Install swipe handling on page widgets and buttons
+    for (QWidget* widget : page1->findChildren<QWidget*>()) {
+        widget->installEventFilter(this);
+    }
+
+    for (QWidget* widget : page2->findChildren<QWidget*>()) {
+        widget->installEventFilter(this);
+    }
+
+    // =====================================================
+    // NAVIGATION
+    // =====================================================
+
+    QHBoxLayout* navigationLayout = new QHBoxLayout();
+
+    QPushButton* btnPrev =
+        new QPushButton("<");
+
+    QPushButton* btnNext =
+        new QPushButton(">");
+
     btnPrev->setObjectName("navigationButton");
     btnNext->setObjectName("navigationButton");
 
-    // align title and status labels
-    appName->setAlignment(Qt::AlignLeft | Qt::AlignVCenter);
-    time->setAlignment(Qt::AlignCenter);
-    battery->setAlignment(Qt::AlignRight | Qt::AlignVCenter);
+    QLabel* shellOne = new QLabel();
+    QLabel* shellTwo = new QLabel();
 
-    connect(btnNext, &QPushButton::clicked, this, [this](){
-        int nextPage = pageStack->currentIndex() + 1;
-        if(nextPage < pageStack->count()){
-            pageStack->setCurrentIndex(nextPage);
-        }
-    });
+    shellOne->setObjectName("pageIndicator");
+    shellTwo->setObjectName("pageIndicator");
 
-    connect(btnPrev, &QPushButton::clicked, this, [this](){
-        int previousPage = pageStack->currentIndex() - 1;
-        if (previousPage >= 0) {
-            pageStack->setCurrentIndex(previousPage);
-        }
-    });
+    shellOne->setFixedSize(24, 24);
+    shellTwo->setFixedSize(24, 24);
 
-    connect(pageStack, &QStackedWidget::currentChanged, this,
-        [pageIndicator](int pageIndex){
-            if(pageIndex == 0){
-                pageIndicator->setText("● ○");
-            }
-            else if(pageIndex == 1){
-                pageIndicator->setText("○ ●");
+    shellOne->setAlignment(Qt::AlignCenter);
+    shellTwo->setAlignment(Qt::AlignCenter);
+
+    shellOne->setPixmap(
+        QPixmap(":/assets/seashell_active.png")
+            .scaled(
+                QSize(24, 24),
+                Qt::KeepAspectRatio,
+                Qt::FastTransformation
+            )
+    );
+
+    shellTwo->setPixmap(
+        QPixmap(":/assets/seashell_inactive.png")
+            .scaled(
+                QSize(24, 24),
+                Qt::KeepAspectRatio,
+                Qt::FastTransformation
+            )
+    );
+
+    navigationLayout->addWidget(btnPrev);
+    navigationLayout->addStretch();
+    navigationLayout->addWidget(shellOne);
+    navigationLayout->addWidget(shellTwo);
+    navigationLayout->addStretch();
+    navigationLayout->addWidget(btnNext);
+
+    // =====================================================
+    // MAIN LAYOUT
+    // =====================================================
+
+    mainLayout->addLayout(header);
+    mainLayout->addWidget(pageStack);
+    mainLayout->addLayout(navigationLayout);
+
+    // =====================================================
+    // NAVIGATION CONNECTIONS
+    // =====================================================
+
+    connect(
+        btnNext,
+        &QPushButton::clicked,
+        this,
+        [this]()
+        {
+            int nextPage =
+                pageStack->currentIndex() + 1;
+
+            if (nextPage < pageStack->count()) {
+                pageStack->setCurrentIndex(nextPage);
             }
         }
     );
+
+    connect(
+        btnPrev,
+        &QPushButton::clicked,
+        this,
+        [this]()
+        {
+            int previousPage =
+                pageStack->currentIndex() - 1;
+
+            if (previousPage >= 0) {
+                pageStack->setCurrentIndex(previousPage);
+            }
+        }
+    );
+
+    connect(
+        pageStack,
+        &QStackedWidget::currentChanged,
+        this,
+        [shellOne, shellTwo](int pageIndex)
+        {
+            if (pageIndex == 0) {
+                shellOne->setPixmap(
+                    QPixmap(":/assets/seashell_active.png")
+                        .scaled(
+                            QSize(24, 24),
+                            Qt::KeepAspectRatio,
+                            Qt::FastTransformation
+                        )
+                );
+
+                shellTwo->setPixmap(
+                    QPixmap(":/assets/seashell_inactive.png")
+                        .scaled(
+                            QSize(24, 24),
+                            Qt::KeepAspectRatio,
+                            Qt::FastTransformation
+                        )
+                );
+            }
+            else {
+                shellOne->setPixmap(
+                    QPixmap(":/assets/seashell_inactive.png")
+                        .scaled(
+                            QSize(24, 24),
+                            Qt::KeepAspectRatio,
+                            Qt::FastTransformation
+                        )
+                );
+
+                shellTwo->setPixmap(
+                    QPixmap(":/assets/seashell_active.png")
+                        .scaled(
+                            QSize(24, 24),
+                            Qt::KeepAspectRatio,
+                            Qt::FastTransformation
+                        )
+                );
+            }
+        }
+    );
+
+    // =====================================================
+    // APP CONNECTIONS
+    // =====================================================
 
     connect(
         btnOpenNotes,
-        &QPushButton:: clicked,
+        &QPushButton::clicked,
         this,
         &HomeWindow::openNotesApp
     );
-
-    connect(
-        notesProcess, 
-        &QProcess::started, 
-        this, 
-        [this](){
-        qDebug() << "MiniNotes Started successfully!";
-        hide();
-    });
 
     connect(
         btnOpenTerminal,
@@ -180,43 +351,56 @@ HomeWindow:: HomeWindow(QWidget* parent): QWidget(parent){
         &HomeWindow::openSystemApp
     );
 
-    connect(
-    systemProcess,
-    &QProcess::started,
-    this,
-    [this]() {
-        qDebug() << "MiniSystem started successfully!";
-        hide();
-    }
-);
+    // =====================================================
+    // MININOTES PROCESS
+    // =====================================================
 
     connect(
-        systemProcess,
-        &QProcess::errorOccurred,
+        notesProcess,
+        &QProcess::started,
         this,
-        [this](QProcess::ProcessError) {
-            qDebug() << "MiniSystem failed to start:"
-                    << systemProcess->errorString();
+        [this]()
+        {
+            qDebug() << "MiniNotes started successfully!";
+            hide();
         }
     );
 
     connect(
-        systemProcess,
+        notesProcess,
+        &QProcess::errorOccurred,
+        this,
+        [this](QProcess::ProcessError)
+        {
+            qDebug()
+                << "MiniNotes failed to start:"
+                << notesProcess->errorString();
+        }
+    );
+
+    connect(
+        notesProcess,
         &QProcess::finished,
         this,
-        [this](int exitCode, QProcess::ExitStatus) {
-            qDebug() << "MiniSystem closed.";
+        [this](int exitCode, QProcess::ExitStatus)
+        {
+            qDebug() << "MiniNotes closed.";
             qDebug() << "Exit code:" << exitCode;
 
             show();
         }
     );
 
+    // =====================================================
+    // MINITERMINAL PROCESS
+    // =====================================================
+
     connect(
         terminalProcess,
         &QProcess::started,
         this,
-        [this]() {
+        [this]()
+        {
             qDebug() << "MiniTerminal started successfully!";
             hide();
         }
@@ -226,9 +410,11 @@ HomeWindow:: HomeWindow(QWidget* parent): QWidget(parent){
         terminalProcess,
         &QProcess::errorOccurred,
         this,
-        [this](QProcess::ProcessError) {
-            qDebug() << "MiniTerminal failed to start:"
-                    << terminalProcess->errorString();
+        [this](QProcess::ProcessError)
+        {
+            qDebug()
+                << "MiniTerminal failed to start:"
+                << terminalProcess->errorString();
         }
     );
 
@@ -236,7 +422,8 @@ HomeWindow:: HomeWindow(QWidget* parent): QWidget(parent){
         terminalProcess,
         &QProcess::finished,
         this,
-        [this](int exitCode, QProcess::ExitStatus) {
+        [this](int exitCode, QProcess::ExitStatus)
+        {
             qDebug() << "MiniTerminal closed.";
             qDebug() << "Exit code:" << exitCode;
 
@@ -244,36 +431,65 @@ HomeWindow:: HomeWindow(QWidget* parent): QWidget(parent){
         }
     );
 
-    connect(notesProcess, &QProcess::errorOccurred, this,
-    [this](QProcess::ProcessError error){
-        qDebug() << "MiniNotes failed to start:"
-                 << notesProcess->errorString();
-    });
+    // =====================================================
+    // MINISYSTEM PROCESS
+    // =====================================================
 
-    connect(notesProcess, &QProcess::finished, this,
-    [this](int exitCode, QProcess::ExitStatus exitStatus){
-        qDebug() << "MiniNotes closed.";
-        qDebug() << "Exit code:" << exitCode;
+    connect(
+        systemProcess,
+        &QProcess::started,
+        this,
+        [this]()
+        {
+            qDebug() << "MiniSystem started successfully!";
+            hide();
+        }
+    );
 
-        show();
-    });
+    connect(
+        systemProcess,
+        &QProcess::errorOccurred,
+        this,
+        [this](QProcess::ProcessError)
+        {
+            qDebug()
+                << "MiniSystem failed to start:"
+                << systemProcess->errorString();
+        }
+    );
+
+    connect(
+        systemProcess,
+        &QProcess::finished,
+        this,
+        [this](int exitCode, QProcess::ExitStatus)
+        {
+            qDebug() << "MiniSystem closed.";
+            qDebug() << "Exit code:" << exitCode;
+
+            show();
+        }
+    );
 }
 
-void HomeWindow::openNotesApp(){
-    if(notesProcess->state() == QProcess::Running){
+void HomeWindow::openNotesApp()
+{
+    if (notesProcess->state() == QProcess::Running) {
         qDebug() << "MiniNotes is already running.";
         return;
     }
+
     qDebug() << "Open Notes App button clicked!";
 
     QString notesProgram =
-        "C:/Users/alexi/miniCyberdeck_APPS/MiniNotes/build/MiniNotes.exe";
+        "C:/Users/alexi/miniCyberdeck_APPS/"
+        "MiniNotes/build/MiniNotes.exe";
 
     QString notesWorkingDirectory =
         "C:/Users/alexi/miniCyberdeck_APPS/MiniNotes";
 
     notesProcess->setWorkingDirectory(notesWorkingDirectory);
-    notesProcess->start(notesProgram);   
+    notesProcess->start(notesProgram);
 }
 
 void HomeWindow::openTerminalApp()
@@ -286,7 +502,8 @@ void HomeWindow::openTerminalApp()
     qDebug() << "Open Terminal App button clicked!";
 
     QString terminalProgram =
-        "C:/Users/alexi/miniCyberdeck_APPS/miniTerminal/build/miniTerminal.exe";
+        "C:/Users/alexi/miniCyberdeck_APPS/"
+        "miniTerminal/build/miniTerminal.exe";
 
     QString terminalWorkingDirectory =
         "C:/Users/alexi/miniCyberdeck_APPS/miniTerminal";
@@ -305,7 +522,8 @@ void HomeWindow::openSystemApp()
     qDebug() << "Open MiniSystem button clicked!";
 
     QString systemProgram =
-        "C:/Users/alexi/miniCyberdeck_APPS/miniSystem/build/miniSystem.exe";
+        "C:/Users/alexi/miniCyberdeck_APPS/"
+        "miniSystem/build/miniSystem.exe";
 
     QString systemWorkingDirectory =
         "C:/Users/alexi/miniCyberdeck_APPS/miniSystem";
@@ -314,42 +532,62 @@ void HomeWindow::openSystemApp()
     systemProcess->start(systemProgram);
 }
 
-bool HomeWindow::eventFilter(QObject* watched, QEvent* event){
+bool HomeWindow::eventFilter(
+    QObject* watched,
+    QEvent* event
+)
+{
     Q_UNUSED(watched);
 
-    if(event->type() == QEvent::MouseButtonPress){
-        QMouseEvent* mouseEvent = static_cast<QMouseEvent*>(event);
+    if (event->type() == QEvent::MouseButtonPress) {
+        QMouseEvent* mouseEvent =
+            static_cast<QMouseEvent*>(event);
 
-        if(mouseEvent->button() == Qt::LeftButton){
-            swipeStart = mouseEvent->globalPosition().toPoint();
+        if (mouseEvent->button() == Qt::LeftButton) {
+            swipeStart =
+                mouseEvent->globalPosition().toPoint();
+
             trackingSwipe = true;
         }
 
         return false;
-    } 
+    }
 
-    if(event->type() == QEvent::MouseButtonRelease){
-        QMouseEvent* mouseEvent = static_cast<QMouseEvent*>(event);
+    if (event->type() == QEvent::MouseButtonRelease) {
+        QMouseEvent* mouseEvent =
+            static_cast<QMouseEvent*>(event);
 
-        if (!trackingSwipe || mouseEvent->button() != Qt::LeftButton) {
+        if (
+            !trackingSwipe ||
+            mouseEvent->button() != Qt::LeftButton
+        ) {
             return false;
         }
 
-        QPoint swipeEnd = mouseEvent->globalPosition().toPoint();
+        QPoint swipeEnd =
+            mouseEvent->globalPosition().toPoint();
 
-        int horizontalDistance = swipeEnd.x() - swipeStart.x();
+        int horizontalDistance =
+            swipeEnd.x() - swipeStart.x();
 
-        int verticalDistance = swipeEnd.y() - swipeStart.y();
+        int verticalDistance =
+            swipeEnd.y() - swipeStart.y();
 
         trackingSwipe = false;
 
         const int minimumSwipeDistance = 70;
 
-        if (qAbs(horizontalDistance) < minimumSwipeDistance) {
+        if (
+            qAbs(horizontalDistance) <
+            minimumSwipeDistance
+        ) {
             return false;
         }
 
-        if (qAbs(horizontalDistance) <= qAbs(verticalDistance)) {
+        if (
+            qAbs(horizontalDistance) <=
+            qAbs(verticalDistance)
+        ) {
             return false;
         }
 
