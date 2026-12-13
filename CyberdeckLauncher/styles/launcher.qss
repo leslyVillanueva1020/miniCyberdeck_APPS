@@ -1,63 +1,125 @@
+/* =====================================================
+   GLOBAL STYLE
+   ===================================================== */
+
 QWidget {
     font-family: "Pixelify Sans";
 }
 
+
+/* =====================================================
+   LAUNCHER BACKGROUND
+   ===================================================== */
+
+QWidget#homeWindow {
+    border-image: url(:/assets/underwater_background.png)
+                  0 0 0 0
+                  stretch stretch;
+}
+
+
+/* =====================================================
+   PAGE CONTAINERS
+   ===================================================== */
+
+QStackedWidget#pageStack,
+QWidget#launcherPage1,
+QWidget#launcherPage2 {
+    background: transparent;
+    border: none;
+}
+
+
+/* =====================================================
+   AQUARIUM LS TITLE
+   ===================================================== */
+
 QLabel#launcherTitle {
-    color: #FFFDF4;
-    font-size: 24px;
+    background: transparent;
+    color: #3B246F;
+    font-family: "Pixelify Sans";
+    font-size: 26px;
     font-weight: bold;
 }
+
+
+/* =====================================================
+   OPTIONAL STATUS LABELS
+   ===================================================== */
+
+QLabel#statusTime,
+QLabel#statusBattery {
+    background: transparent;
+    color: #3B246F;
+    font-family: "Pixelify Sans";
+    font-size: 14px;
+}
+
+
+/* =====================================================
+   APP TILE ARTWORK
+   ===================================================== */
 
 QPushButton#appTile {
-    background-color: rgba(190, 245, 240, 180);
-    color: white;
-    border: 2px solid rgba(255, 255, 255, 210);
-    border-radius: 18px;
+    border-image: url(:/assets/app_tile.png)
+                  0 0 0 0
+                  stretch stretch;
+
+    background: transparent;
+    border: none;
+
+    color: #3B246F;
+    font-family: "Pixelify Sans";
     font-size: 18px;
     font-weight: bold;
-}
 
-QPushButton#appTile:pressed {
-    background-color: rgba(130, 220, 215, 220);
-}
-
-QStackedWidget#pageStack {
-    background-color: #35C6C8;
-    border: none;
-}
-
-QStackedWidget#pageStack > QWidget#launcherPage1,
-QStackedWidget#pageStack > QWidget#launcherPage2 {
-    background-color: #35C6C8;
-    border: none;
-}
-
-QPushButton#appTile {
-    background-color: rgba(190, 245, 240, 180);
-    color: #FFFFFF;
-    border: 2px solid rgba(255, 255, 255, 220);
-    border-radius: 16px;
-    font-size: 18px;
-    font-weight: bold;
     padding: 8px;
 }
 
+
+/* Pressed-state feedback */
+
 QPushButton#appTile:pressed {
-    background-color: rgba(130, 220, 215, 220);
+    background-color: rgba(104, 73, 168, 70);
+    color: #FFFFFF;
 }
 
+
+/* Remove focus outlines */
+
+QPushButton#appTile:focus {
+    outline: none;
+}
+
+
+/* =====================================================
+   TEMPORARY PAGE NAVIGATION BUTTONS
+   ===================================================== */
+
 QPushButton#navigationButton {
-    background-color: transparent;
-    color: #FFFDF4;
+    background: transparent;
     border: none;
+
+    color: #3B246F;
+    font-family: "Pixelify Sans";
     font-size: 18px;
+    font-weight: bold;
 }
 
 QPushButton#navigationButton:pressed {
-    color: #BDF5F0;
+    color: #6849A8;
 }
 
+QPushButton#navigationButton:focus {
+    outline: none;
+}
+
+
+/* =====================================================
+   SHELL PAGE INDICATORS
+   ===================================================== */
+
 QLabel#pageIndicator {
-    color: #FFFDF4;
-    font-size: 16px;
+    background: transparent;
+    border: none;
 }

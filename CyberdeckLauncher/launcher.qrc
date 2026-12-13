@@ -1,5 +1,17 @@
 <RCC>
-    <qresource prefix="/fonts">
-        <file alias="PixelifySans-VariableFont_wght.ttf">fonts/PixelifySans-VariableFont_wght.ttf</file>
+    <qresource prefix="/">
+        <file alias="fonts/PixelifySans-VariableFont_wght.ttf">fonts/PixelifySans-VariableFont_wght.ttf</file>
+
+        <file alias="assets/underwater_background.png">assets/underwater_background.png</file>
+        <file alias="assets/app_tile.png">assets/app_tile.png</file>
+
+        <file alias="assets/notes_icon.png">assets/notes_icon.png</file>
+        <file alias="assets/music_icon.png">assets/music_icon.png</file>
+        <file alias="assets/browser_icon.png">assets/browser_icon.png</file>
+        <file alias="assets/settings_icon.png">assets/settings_icon.png</file>
+        <file alias="assets/terminal_icon.png">assets/terminal_icon.png</file>
+
+        <file alias="assets/seashell_active.png">assets/seashell_active.png</file>
+        <file alias="assets/seashell_inactive.png">assets/seashell_inactive.png</file>
     </qresource>
 </RCC>
