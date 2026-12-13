@@ -10,6 +10,9 @@
 #include <QPixmap>
 #include <QSizePolicy>
 #include <QtGlobal>
+#include <QCoreApplication>
+#include <QDir>
+#include <QFileInfo>
 
 HomeWindow::HomeWindow(QWidget* parent): QWidget(parent)
 {
@@ -481,15 +484,38 @@ void HomeWindow::openNotesApp()
 
     qDebug() << "Open Notes App button clicked!";
 
-    QString notesProgram =
-        "C:/Users/alexi/miniCyberdeck_APPS/"
-        "MiniNotes/build/MiniNotes.exe";
+    // The launcher executable is inside:
+    // CyberdeckLauncher/build/
+    QDir repoRoot(QCoreApplication::applicationDirPath());
+
+    // Move from CyberdeckLauncher/build/
+    // to miniCyberdeck_APPS/
+    repoRoot.cdUp();
+    repoRoot.cdUp();
 
     QString notesWorkingDirectory =
-        "C:/Users/alexi/miniCyberdeck_APPS/MiniNotes";
+        repoRoot.filePath("MiniNotes");
+
+    QString notesProgram =
+        QDir(notesWorkingDirectory).filePath("build/MiniNotes");
+
+#ifdef Q_OS_WIN
+    notesProgram += ".exe";
+#endif
+
+    if (!QFileInfo::exists(notesProgram)) {
+        qWarning() << "MiniNotes executable not found at:"
+                   << notesProgram;
+        return;
+    }
 
     notesProcess->setWorkingDirectory(notesWorkingDirectory);
     notesProcess->start(notesProgram);
+
+    if (!notesProcess->waitForStarted(1000)) {
+        qWarning() << "Failed to start MiniNotes:"
+                   << notesProcess->errorString();
+    }
 }
 
 void HomeWindow::openTerminalApp()
@@ -501,16 +527,44 @@ void HomeWindow::openTerminalApp()
 
     qDebug() << "Open Terminal App button clicked!";
 
-    QString terminalProgram =
-        "C:/Users/alexi/miniCyberdeck_APPS/"
-        "miniTerminal/build/miniTerminal.exe";
+    QDir repoRoot(QCoreApplication::applicationDirPath());
 
+    // CyberdeckLauncher/build/
+    repoRoot.cdUp();
+
+    // CyberdeckLauncher/
+    repoRoot.cdUp();
+
+    // miniCyberdeck_APPS/miniTerminal/
     QString terminalWorkingDirectory =
-        "C:/Users/alexi/miniCyberdeck_APPS/miniTerminal";
+        repoRoot.filePath("miniTerminal");
 
-    terminalProcess->setWorkingDirectory(terminalWorkingDirectory);
+    QString terminalProgram =
+        QDir(terminalWorkingDirectory)
+            .filePath("build/miniTerminal");
+
+#ifdef Q_OS_WIN
+    terminalProgram += ".exe";
+#endif
+
+    if (!QFileInfo::exists(terminalProgram)) {
+        qWarning() << "MiniTerminal executable not found:"
+                   << terminalProgram;
+        return;
+    }
+
+    terminalProcess->setWorkingDirectory(
+        terminalWorkingDirectory
+    );
+
     terminalProcess->start(terminalProgram);
+
+    if (!terminalProcess->waitForStarted(1000)) {
+        qWarning() << "Failed to start MiniTerminal:"
+                   << terminalProcess->errorString();
+    }
 }
+
 
 void HomeWindow::openSystemApp()
 {
@@ -521,15 +575,42 @@ void HomeWindow::openSystemApp()
 
     qDebug() << "Open MiniSystem button clicked!";
 
-    QString systemProgram =
-        "C:/Users/alexi/miniCyberdeck_APPS/"
-        "miniSystem/build/miniSystem.exe";
+    QDir repoRoot(QCoreApplication::applicationDirPath());
 
+    // CyberdeckLauncher/build/
+    repoRoot.cdUp();
+
+    // CyberdeckLauncher/
+    repoRoot.cdUp();
+
+    // miniCyberdeck_APPS/miniSystem/
     QString systemWorkingDirectory =
-        "C:/Users/alexi/miniCyberdeck_APPS/miniSystem";
+        repoRoot.filePath("miniSystem");
 
-    systemProcess->setWorkingDirectory(systemWorkingDirectory);
+    QString systemProgram =
+        QDir(systemWorkingDirectory)
+            .filePath("build/miniSystem");
+
+#ifdef Q_OS_WIN
+    systemProgram += ".exe";
+#endif
+
+    if (!QFileInfo::exists(systemProgram)) {
+        qWarning() << "MiniSystem executable not found:"
+                   << systemProgram;
+        return;
+    }
+
+    systemProcess->setWorkingDirectory(
+        systemWorkingDirectory
+    );
+
     systemProcess->start(systemProgram);
+
+    if (!systemProcess->waitForStarted(1000)) {
+        qWarning() << "Failed to start MiniSystem:"
+                   << systemProcess->errorString();
+    }
 }
 
 bool HomeWindow::eventFilter(
