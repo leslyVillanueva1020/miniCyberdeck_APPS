@@ -13,6 +13,8 @@ add_executable(
     NotesWindow.h
     NotebookTextEdit.cpp
     NotebookTextEdit.h
+    ../shared/PhysicalHomeButton.cpp 
+    ../shared/PhysicalHomeButton.h
 )
 
 target_link_libraries(

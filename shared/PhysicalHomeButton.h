@@ -1,0 +1,28 @@
+#pragma once
+
+#include <QObject>
+#include <QSocketNotifier>
+
+#include <gpiod.h>
+
+class PhysicalHomeButton: public object{
+    Q_OBJECT
+
+    public:
+        explicit PhysicalHomeButton(QObject* parent = nullptr);
+        ~PhysicalHomeButton();
+
+    signals:
+        void pressed();
+
+    private:
+        void handleGpioEvent();
+        //chip represents pi controller
+        gpiod_chip* chip = nullptr;
+        //request represents our requests to use GPIO5
+        gpio_line_request* request = nullptr;
+        //notifier connects the Linux GPIO event file descriptor to QT
+        QSocketNotifier* notifier = nullptr;
+        //buttons can be pressed multiple times in a row so duplicate pressed will be ignored
+        qint64 lastPressTime = 0;
+};

@@ -11,6 +11,8 @@ add_executable(
     main.cpp
     terminalWindow.cpp
     terminalWindow.h
+    ../shared/PhysicalHomeButton.cpp 
+    ../shared/PhysicalHomeButton.h
 )
 
 target_link_libraries(

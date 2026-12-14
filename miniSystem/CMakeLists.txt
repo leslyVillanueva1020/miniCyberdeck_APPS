@@ -13,6 +13,8 @@ add_executable(
     systemWindow.cpp
     systemWindow.h
     miniSystem.qrc
+    ../shared/PhysicalHomeButton.cpp 
+    ../shared/PhysicalHomeButton.h
 )
 
 target_link_libraries(

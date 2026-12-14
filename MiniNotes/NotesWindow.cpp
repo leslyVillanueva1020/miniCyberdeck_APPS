@@ -105,6 +105,15 @@ NotesWindow:: NotesWindow(QWidget* parent) : QWidget(parent){
         &NotesWindow::goHome
     );
 
+    //physical home button
+    physicalButton = new PhysicalHomeButton(this);
+    connect(
+        physicalButton,
+        &PhysicalHomeButton::pressed,
+        this,
+        &NotesWindow::goHome
+    );
+
     connect(
         btnNew, //sender
         &QPushButton::clicked, //&sender type::signal
