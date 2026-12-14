@@ -5,7 +5,7 @@
 
 #include <gpiod.h>
 
-class PhysicalHomeButton: public object{
+class PhysicalHomeButton: public Qobject{
     Q_OBJECT
 
     public:
@@ -20,7 +20,7 @@ class PhysicalHomeButton: public object{
         //chip represents pi controller
         gpiod_chip* chip = nullptr;
         //request represents our requests to use GPIO5
-        gpio_line_request* request = nullptr;
+        gpiod_line_request* request = nullptr;
         //notifier connects the Linux GPIO event file descriptor to QT
         QSocketNotifier* notifier = nullptr;
         //buttons can be pressed multiple times in a row so duplicate pressed will be ignored
