@@ -1,3 +1,4 @@
+#include "../shared/PhysicalHomeButton.h"
 #include <QWidget>
 #include <QTextEdit>
 #include <QPushButton>
@@ -37,6 +38,8 @@ class NotesWindow: public QWidget
 
         QWidget* listPage;
         QWidget* editorPage;
+
+        PhysicalHomeButton* physicalButton;
 
         void saveNote();
         void loadNote(QListWidgetItem* item);

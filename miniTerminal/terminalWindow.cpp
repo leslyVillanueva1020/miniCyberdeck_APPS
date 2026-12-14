@@ -86,6 +86,15 @@ terminalWindow::terminalWindow(QWidget* parent): QWidget(parent)
         &terminalWindow::goHome
     );
 
+    //physical home button
+    physicalHomeButton = new PhysicalHomeButton(this);
+    connect(
+        physicalHomeButton,
+        &PhysicalHomeButton::pressed,
+        this, 
+        &terminalWindow::goHome
+    );
+
     connect(
         btnClear,
         &QPushButton::clicked,

@@ -1,5 +1,6 @@
 #pragma once
 
+#include "../shared/PhysicalHomeButton.h"
 #include <QWidget>
 #include <QVBoxLayout>
 #include <QHBoxLayout>
@@ -44,6 +45,8 @@ class terminalWindow: public QWidget{
         QString outputBuffer;
         
         bool commandRunning = false;
+
+        PhysicalHomeButton* physicalHomeButton;
     
         void goHome();
         void runCommand();

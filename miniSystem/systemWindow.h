@@ -1,5 +1,6 @@
 #pragma once
 
+#include "../shared/PhysicalHomeButton.h"
 #include <QWidget>
 #include <QLabel>
 #include <QTimer>
@@ -19,6 +20,8 @@ private:
     QLabel* timeLabel;
     QLabel* dateLabel;
     QTimer* clockTimer;
+
+    PhysicalHomeButton* physicalHomeButton;
 
     bool powerPlugged = false;
     bool chargingAllowed = false;
