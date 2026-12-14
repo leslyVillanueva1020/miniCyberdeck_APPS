@@ -5,7 +5,8 @@
 
 #include <gpiod.h>
 
-class PhysicalHomeButton: public Qobject{
+class PhysicalHomeButton: public Qobject
+{
     Q_OBJECT
 
     public:
