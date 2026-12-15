@@ -43,7 +43,7 @@ int main(int argc, char *argv[])
 
     //--------- CREATE OUR SYSTEM WINDOW -------------------
     systemWindow window;
-    window.show();
+    window.showFullScreen();
 
     return app.exec();
 }

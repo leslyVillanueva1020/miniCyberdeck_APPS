@@ -48,7 +48,7 @@ int main(int argc, char *argv[])
     // -------- CREATE OUR NOTES WINDOW --------
 
     NotesWindow window;
-    window.show();
+    window.showFullScreen();
 
     return app.exec();
 }
