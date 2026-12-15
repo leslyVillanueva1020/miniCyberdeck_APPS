@@ -16,7 +16,7 @@ int main(int argc, char *argv[]){
     }
 
     terminalWindow window;
-    window.show();
+    window.showFullScreen();
 
     return app.exec();
 }

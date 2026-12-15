@@ -37,7 +37,7 @@ int main(int argc, char *argv[])
     }
 
     HomeWindow window;
-    window.show();
+    window.showFullScreen();
 
     return app.exec();
 }
