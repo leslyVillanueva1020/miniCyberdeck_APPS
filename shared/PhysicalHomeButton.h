@@ -14,7 +14,10 @@ class PhysicalHomeButton: public QObject
         ~PhysicalHomeButton();
 
     signals:
-        void pressed();
+        // void pressed();
+
+        void shortPressed();
+        void longPressed();
 
     private:
         void handleGpioEvent();
@@ -26,4 +29,6 @@ class PhysicalHomeButton: public QObject
         QSocketNotifier* notifier = nullptr;
         //buttons can be pressed multiple times in a row so duplicate pressed will be ignored
         qint64 lastPressTime = 0;
+        //time variable remembers when the current button hold began
+        qint64 pressStartTime = 0;
 };

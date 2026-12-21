@@ -1049,7 +1049,7 @@ systemWindow::systemWindow(QWidget* parent)
     physicalHomeButton = new PhysicalHomeButton(this);
     connect(
         physicalHomeButton,
-        &PhysicalHomeButton::pressed,
+        &PhysicalHomeButton::shortPressed,
         this,
         &QWidget::close
     );

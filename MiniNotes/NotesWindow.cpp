@@ -109,7 +109,7 @@ NotesWindow:: NotesWindow(QWidget* parent) : QWidget(parent){
     physicalButton = new PhysicalHomeButton(this);
     connect(
         physicalButton,
-        &PhysicalHomeButton::pressed,
+        &PhysicalHomeButton::shortPressed,
         this,
         &NotesWindow::goHome
     );

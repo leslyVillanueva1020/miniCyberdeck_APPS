@@ -90,7 +90,7 @@ terminalWindow::terminalWindow(QWidget* parent): QWidget(parent)
     physicalHomeButton = new PhysicalHomeButton(this);
     connect(
         physicalHomeButton,
-        &PhysicalHomeButton::pressed,
+        &PhysicalHomeButton::shortPressed,
         this, 
         &terminalWindow::goHome
     );

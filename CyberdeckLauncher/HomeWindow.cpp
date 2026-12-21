@@ -13,6 +13,7 @@
 #include <QCoreApplication>
 #include <QDir>
 #include <QFileInfo>
+#include <QCoreApplication>
 
 HomeWindow::HomeWindow(QWidget* parent): QWidget(parent)
 {
@@ -252,6 +253,9 @@ HomeWindow::HomeWindow(QWidget* parent): QWidget(parent)
     // NAVIGATION CONNECTIONS
     // =====================================================
 
+    //enable home button
+    enablePhysicalHomeButton();
+
     connect(
         btnNext,
         &QPushButton::clicked,
@@ -365,7 +369,8 @@ HomeWindow::HomeWindow(QWidget* parent): QWidget(parent)
         [this]()
         {
             qDebug() << "MiniNotes started successfully!";
-            hide();
+            // hide();
+            disablePhysicalHomeButton();
         }
     );
 
@@ -375,9 +380,8 @@ HomeWindow::HomeWindow(QWidget* parent): QWidget(parent)
         this,
         [this](QProcess::ProcessError)
         {
-            qDebug()
-                << "MiniNotes failed to start:"
-                << notesProcess->errorString();
+            qDebug() << "MiniNotes failed to start:" << notesProcess->errorString();
+            enablePhysicalHomeButton();
         }
     );
 
@@ -389,7 +393,7 @@ HomeWindow::HomeWindow(QWidget* parent): QWidget(parent)
         {
             qDebug() << "MiniNotes closed.";
             qDebug() << "Exit code:" << exitCode;
-
+            enablePhysicalHomeButton();
             show();
         }
     );
@@ -405,7 +409,8 @@ HomeWindow::HomeWindow(QWidget* parent): QWidget(parent)
         [this]()
         {
             qDebug() << "MiniTerminal started successfully!";
-            hide();
+            // hide();
+            disablePhysicalHomeButton();
         }
     );
 
@@ -415,9 +420,8 @@ HomeWindow::HomeWindow(QWidget* parent): QWidget(parent)
         this,
         [this](QProcess::ProcessError)
         {
-            qDebug()
-                << "MiniTerminal failed to start:"
-                << terminalProcess->errorString();
+            qDebug() << "MiniTerminal failed to start:" << terminalProcess->errorString();
+            enablePhysicalHomeButton();
         }
     );
 
@@ -429,7 +433,7 @@ HomeWindow::HomeWindow(QWidget* parent): QWidget(parent)
         {
             qDebug() << "MiniTerminal closed.";
             qDebug() << "Exit code:" << exitCode;
-
+            enablePhysicalHomeButton();
             show();
         }
     );
@@ -445,7 +449,8 @@ HomeWindow::HomeWindow(QWidget* parent): QWidget(parent)
         [this]()
         {
             qDebug() << "MiniSystem started successfully!";
-            hide();
+            // hide();
+            disablePhysicalHomeButton();
         }
     );
 
@@ -455,9 +460,8 @@ HomeWindow::HomeWindow(QWidget* parent): QWidget(parent)
         this,
         [this](QProcess::ProcessError)
         {
-            qDebug()
-                << "MiniSystem failed to start:"
-                << systemProcess->errorString();
+            qDebug() << "MiniSystem failed to start:" << systemProcess->errorString();
+            enablePhysicalHomeButton();
         }
     );
 
@@ -469,10 +473,34 @@ HomeWindow::HomeWindow(QWidget* parent): QWidget(parent)
         {
             qDebug() << "MiniSystem closed.";
             qDebug() << "Exit code:" << exitCode;
-
+            enablePhysicalHomeButton();
             show();
         }
     );
+}
+
+void HomeWindow::enablePhysicalHomeButton(){
+
+    if (physicalButton){
+        return;
+    }
+
+    physicalButton = new PhysicalHomeButton(this);
+
+    connect(
+        physicalButton,
+        &PhysicalHomeButton::longPressed,
+        this,
+        &HomeWindow::exitHome
+    );
+}
+
+void HomeWindow::disablePhysicalHomeButton()
+{
+    if (physicalButton) {
+        delete physicalButton;
+        physicalButton = nullptr;
+    }
 }
 
 void HomeWindow::openNotesApp()
@@ -510,6 +538,7 @@ void HomeWindow::openNotesApp()
     }
 
     notesProcess->setWorkingDirectory(notesWorkingDirectory);
+    disablePhysicalHomeButton();
     notesProcess->start(notesProgram);
 
     if (!notesProcess->waitForStarted(1000)) {
@@ -557,6 +586,8 @@ void HomeWindow::openTerminalApp()
         terminalWorkingDirectory
     );
 
+    disablePhysicalHomeButton();
+
     terminalProcess->start(terminalProgram);
 
     if (!terminalProcess->waitForStarted(1000)) {
@@ -596,8 +627,7 @@ void HomeWindow::openSystemApp()
 #endif
 
     if (!QFileInfo::exists(systemProgram)) {
-        qWarning() << "MiniSystem executable not found:"
-                   << systemProgram;
+        qWarning() << "MiniSystem executable not found:" << systemProgram;
         return;
     }
 
@@ -605,12 +635,19 @@ void HomeWindow::openSystemApp()
         systemWorkingDirectory
     );
 
+    disablePhysicalHomeButton();
+
     systemProcess->start(systemProgram);
 
     if (!systemProcess->waitForStarted(1000)) {
-        qWarning() << "Failed to start MiniSystem:"
-                   << systemProcess->errorString();
+        qWarning() << "Failed to start MiniSystem:" << systemProcess->errorString();
     }
+}
+
+void HomeWindow::exitHome()
+{
+    qDebug() << "Exiting Aquarium LS...";
+    QCoreApplication::quit();
 }
 
 bool HomeWindow::eventFilter(

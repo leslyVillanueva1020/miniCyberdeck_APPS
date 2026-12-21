@@ -7,6 +7,7 @@ namespace
 {
     constexpr unsigned int HOME_GPIO = 5; //physical pi pin 29
     constexpr qint64 DEBOUNCE_TIME_MS = 200; //means two presses occurring within 200 ms are treated as 1
+    constexpr qint64 LONG_PRESS_THRESHOLD_MS = 1500; //long press = 1.5 seconds
 }
 
 PhysicalHomeButton::PhysicalHomeButton(QObject* parent)
@@ -31,7 +32,8 @@ PhysicalHomeButton::PhysicalHomeButton(QObject* parent)
 
     gpiod_line_settings_set_direction(settings, GPIOD_LINE_DIRECTION_INPUT);
 
-    gpiod_line_settings_set_edge_detection(settings, GPIOD_LINE_EDGE_FALLING);
+    // Watch for both button press and button release transitions.
+    gpiod_line_settings_set_edge_detection(settings, GPIOD_LINE_EDGE_BOTH);
 
     gpiod_line_settings_set_bias(settings, GPIOD_LINE_BIAS_PULL_UP);
 
@@ -172,26 +174,44 @@ void PhysicalHomeButton::handleGpioEvent()
             continue;
         }
 
-        if (
-            gpiod_edge_event_get_event_type(event)
-            != GPIOD_EDGE_EVENT_FALLING_EDGE
-        ) {
-            continue;
+        auto eventType = gpiod_edge_event_get_event_type(event);
+
+        qint64 currentTime = QDateTime::currentMSecsSinceEpoch();
+
+        if (eventType == GPIOD_EDGE_EVENT_FALLING_EDGE) {
+            // The button was pressed.
+
+            if (
+                currentTime - lastPressTime
+                < DEBOUNCE_TIME_MS
+            ) {
+                continue;
+            }
+
+            lastPressTime = currentTime;
+            pressStartTime = currentTime;
         }
+        else if (eventType == GPIOD_EDGE_EVENT_RISING_EDGE) {
+            // The button was released.
 
-        qint64 currentTime =
-            QDateTime::currentMSecsSinceEpoch();
+            if (pressStartTime == 0) {
+                continue;
+            }
 
-        if (
-            currentTime - lastPressTime
-            < DEBOUNCE_TIME_MS
-        ) {
-            continue;
+            qint64 heldDuration =
+                currentTime - pressStartTime;
+
+            qDebug() << "Button held for" << heldDuration << "ms";
+
+            if (heldDuration >= LONG_PRESS_THRESHOLD_MS) {
+                emit longPressed();
+            }
+            else {
+                emit shortPressed();
+            }
+
+            pressStartTime = 0;
         }
-
-        lastPressTime = currentTime;
-
-        emit pressed();
     }
 
     gpiod_edge_event_buffer_free(buffer);
