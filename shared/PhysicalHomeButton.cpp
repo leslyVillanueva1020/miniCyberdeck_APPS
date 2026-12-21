@@ -7,6 +7,7 @@ namespace
 {
     constexpr unsigned int HOME_GPIO = 5; //physical pi pin 29
     constexpr qint64 DEBOUNCE_TIME_MS = 200; //means two presses occurring within 200 ms are treated as 1
+    constexpr qint64 LONG_PRESS_THRESHOLD_MS = 1500; //long press = 1.5 seconds
 }
 
 PhysicalHomeButton::PhysicalHomeButton(QObject* parent)
@@ -200,10 +201,14 @@ void PhysicalHomeButton::handleGpioEvent()
             qint64 heldDuration =
                 currentTime - pressStartTime;
 
-            qDebug()
-                << "Button held for"
-                << heldDuration
-                << "ms";
+            qDebug() << "Button held for" << heldDuration << "ms";
+
+            if (heldDuration >= LONG_PRESS_THRESHOLD_MS) {
+                emit longPressed();
+            }
+            else {
+                emit shortPressed();
+            }
 
             pressStartTime = 0;
         }

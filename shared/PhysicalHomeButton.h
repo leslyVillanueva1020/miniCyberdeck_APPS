@@ -14,7 +14,10 @@ class PhysicalHomeButton: public QObject
         ~PhysicalHomeButton();
 
     signals:
-        void pressed();
+        // void pressed();
+
+        void shortPressed();
+        void longPressed();
 
     private:
         void handleGpioEvent();
