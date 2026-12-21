@@ -28,7 +28,10 @@ class HomeWindow: public QWidget{
         QPoint swipeStart; //where the mouse first touched
         bool trackingSwipe; //whether a swipe is currently in progress
 
-        PhysicalHomeButton* physicalButton;
+        PhysicalHomeButton* physicalButton = nullptr;
+
+        void enablePhysicalHomeButton();
+        void disablePhysicalHomeButton();
 
         void openNotesApp();
         void openTerminalApp();
