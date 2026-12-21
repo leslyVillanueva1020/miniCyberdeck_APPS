@@ -370,6 +370,7 @@ HomeWindow::HomeWindow(QWidget* parent): QWidget(parent)
         {
             qDebug() << "MiniNotes started successfully!";
             // hide();
+            disablePhysicalHomeButton();
         }
     );
 
@@ -409,6 +410,7 @@ HomeWindow::HomeWindow(QWidget* parent): QWidget(parent)
         {
             qDebug() << "MiniTerminal started successfully!";
             // hide();
+            disablePhysicalHomeButton();
         }
     );
 
@@ -448,6 +450,7 @@ HomeWindow::HomeWindow(QWidget* parent): QWidget(parent)
         {
             qDebug() << "MiniSystem started successfully!";
             // hide();
+            disablePhysicalHomeButton();
         }
     );
 
