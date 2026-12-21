@@ -1,3 +1,4 @@
+#include "../shared/PhysicalHomeButton.h"
 #include <QWidget>
 #include <QVBoxLayout>
 #include <QProcess>
@@ -27,9 +28,12 @@ class HomeWindow: public QWidget{
         QPoint swipeStart; //where the mouse first touched
         bool trackingSwipe; //whether a swipe is currently in progress
 
+        PhysicalHomeButton* physicalButton;
+
         void openNotesApp();
         void openTerminalApp();
         void openSystemApp();
+        void exitHome();
 
     protected:
         bool eventFilter(QObject* watched, QEvent* event) override;

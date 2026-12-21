@@ -13,6 +13,7 @@
 #include <QCoreApplication>
 #include <QDir>
 #include <QFileInfo>
+#include <QCoreApplication>
 
 HomeWindow::HomeWindow(QWidget* parent): QWidget(parent)
 {
@@ -251,6 +252,15 @@ HomeWindow::HomeWindow(QWidget* parent): QWidget(parent)
     // =====================================================
     // NAVIGATION CONNECTIONS
     // =====================================================
+
+    //PHYSICAL HOME BUTTON
+    physicalButton = new PhysicalHomeButton(this);
+    connect(
+        physicalButton,
+        &PhysicalHomeButton::longPressed,
+        this,
+        &HomeWindow::exitHome
+    );
 
     connect(
         btnNext,
@@ -611,6 +621,12 @@ void HomeWindow::openSystemApp()
         qWarning() << "Failed to start MiniSystem:"
                    << systemProcess->errorString();
     }
+}
+
+void HomeWindow::exitHome()
+{
+    qDebug() << "Exiting Aquarium LS...";
+    QCoreApplication::quit();
 }
 
 bool HomeWindow::eventFilter(
