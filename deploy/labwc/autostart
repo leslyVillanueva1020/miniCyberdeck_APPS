@@ -1,0 +1,4 @@
+#!/bin/sh
+
+cd "$HOME/aquarium_ls/miniCyberdeck_APPS/CyberdeckLauncher" || exit 1
+./build/CyberdeckLauncher >> "$HOME/aquarium_ls/launcher-autostart.log" 2>&1 &

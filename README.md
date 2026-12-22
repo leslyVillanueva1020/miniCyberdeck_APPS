@@ -1,161 +1,77 @@
 # Mini Cyberdeck
 
-### A whimsical Y2K-inspired handheld computer 
+A tiny, personal computer for my purse, built around custom apps I want to use.
 
-I'm creating a cyberdeck where I personally choose hardware and make the software. This project is focused on building a small, portable Raspberry Pi computer with a colorful, retro-inspired interface.
+Mini Cyberdeck is a Raspberry Pi-powered handheld project. I’m making it for fun and to put my coding skills to work: choosing the hardware, building the interface, and creating apps that feel personal and useful.
 
-Inspired by early 2000s technology, translucent electronics, digital stationery, and the simplicity of classic handheld devices, this project combines embedded hardware, C++, Qt, and custom UI design.
+The goal is an offline-minded companion for everyday tasks. It can have useful features that need internet, but it is not meant for doomscrolling or endless feeds. I want it to encourage more intentional use while still being colorful, whimsical, and full of character.
 
-The goal is to create a tiny, functional computer with its own home screen and collection of independently developed applications.
+The visual direction takes inspiration from early-2000s portable electronics: playful color, expressive app design, and lots of personality, without sacrificing usability.
+
+## Current Apps
+
+| App | What it does | Status |
+|---|---|---|
+| Aquarium LS / CyberdeckLauncher | Full-screen home screen for opening and managing the cyberdeck’s apps. Starts automatically with the Raspberry Pi desktop. | Functional |
+| MiniNotes | Creates, edits, renames, saves, and deletes notes locally. | Functional |
+| Settings / miniSystem | Displays device information and provides device settings. | Functional |
+| MiniTerminal | Provides access to Linux commands on the Pi. | Needs further work |
+| Music | Planned music-player app. | Planned |
+| Files | Planned local file browser. | Planned |
+
+The physical Home button returns from an app to Aquarium LS with a short press. A long press on the launcher exits Aquarium LS and returns to Raspberry Pi OS.
+
+## Raspberry Pi Setup
+
+Aquarium LS currently runs on Raspberry Pi OS and starts automatically after the graphical desktop session loads. Raspberry Pi OS remains underneath it for development and maintenance.
+
+See the [Raspberry Pi setup and recovery runbook](docs/raspberry-pi-runbook.md) for startup and recovery instructions.
 
 ## Project Goals
 
 - Build a portable Raspberry Pi-powered cyberdeck with a touchscreen.
-- Create a custom, full-screen, iPod-style application launcher.
-- Develop lightweight applications using C++ and Qt.
-- Support note-taking, terminal access, web browsing, and file management.
-- Design a cohesive, whimsical Y2K-inspired interface.
-- Integrate physical controls, including a dedicated Home button.
-- Learn more about embedded systems, electronics, PCB design, and Linux application development.
+- Create a custom full-screen launcher for the device.
+- Develop lightweight apps in C++ and Qt.
+- Make the cyberdeck useful offline for everyday tasks.
+- Add practical physical controls, including a dedicated Home button.
+- Design apps that are playful and expressive while remaining usable.
+- Learn through hands-on work with software, electronics, PCB design, and Linux.
 
-## Planned Applications
-
-| Application | Description | Status |
-|---|---|---|
-| MiniNotes | A digital notebook for creating, editing, renaming, saving, and deleting notes. | Functional; polishing |
-| CyberdeckLauncher | The central home screen for opening and managing applications. | In development |
-| Music| iPod style music player | Planned|
-| MiniTerminal | Terminal access for Linux commands. | Planned |
-| MiniBrowser | Web browsing and internet access. | Planned |
-| MiniFiles | Browse and manage files. | Planned |
-| Settings | Device preferences and customization. | Planned |
-
-## MiniNotes
-
-MiniNotes is the first application developed for Mini Cyberdeck.
-
-Built with C++ and Qt Widgets, it provides a simple note-taking experience with a custom retro stationery interface.
-
-### Features
-
-- Create and save text notes locally.
-- Open and edit existing notes.
-- Rename notes.
-- Delete multiple notes using a checkbox-based dialog.
-- Custom lined notebook-paper editor.
-- Pastel scrollbars, decorative labels, and SVG icons.
-- Fredoka and Nunito typography.
-
-### Design
-
-The interface uses a soft pastel palette inspired by early 2000s stationery and translucent gadgets.
-
-| Color | Hex |
-|---|---|
-| Frosted Aqua | `#B3EAF0` |
-| Bubblegum Pink | `#F6B4D2` |
-| Deep Plum | `#513457` |
-| Warm Cream | `#FFF8E9` |
-| Soft Pink | `#E8CED7` |
-
-## CyberdeckLauncher
-
-CyberdeckLauncher will serve as the main interface for the device.
-
-Rather than combining every feature into one large application, each Mini Cyberdeck app will remain an independent executable.
-
-The launcher will use Qt's `QProcess` to start applications and manage their lifecycle.
-
-### Planned Navigation
-
-1. The device opens to the custom home screen.
-2. The user selects an application.
-3. The application opens in a full-screen interface.
-4. A dedicated Home control provides a way to return to the launcher.
-5. The user can select another application.
-
-The physical Home button and application lifecycle behavior will be implemented and tested during integration.
-
-## Repository Structure
-
-```text
-miniCyberdeck_APPS/
-├── MiniNotes/
-│   ├── main.cpp
-│   ├── NotesWindow.cpp
-│   ├── NotesWindow.h
-│   ├── NotebookTextEdit.cpp
-│   ├── NotebookTextEdit.h
-│   ├── CMakeLists.txt
-│   ├── assets/
-│   └── styles/
-│
-├── CyberdeckLauncher/
-│   ├── main.cpp
-│   ├── HomeWindow.cpp
-│   ├── HomeWindow.h
-│   └── CMakeLists.txt
-│
-└── README.md
-```
-
-Additional application directories will be added as development continues.
-
-## Technologies
+## Technologies and Hardware
 
 **Software**
+
 - C++17
 - Qt 6 Widgets
 - CMake
-- Raspberry Pi OS (target platform)
-- Git and GitHub
+- Raspberry Pi OS
 
 **Hardware**
-- Raspberry Pi Zero 2w
-- Touchscreen LCD
-- Rechargeable Lipo battery
-- Pi sugar 3 air (power-management hardware)
-- Custom enclosure and physical controls
 
-Hardware integration is ongoing.
+- Raspberry Pi Zero 2 W
+- Touchscreen LCD
+- PiSugar 3 Air power-management board
+- Rechargeable LiPo battery
+- Custom PCB, physical controls, and enclosure
 
 ## Development Roadmap
 
-- [x] Build the initial MiniNotes application.
-- [x] Implement note creation, editing, saving, renaming, and deletion.
-- [x] Design the pastel MiniNotes interface.
-- [x] Add custom icons, typography, and notebook lines.
-- [ ] Complete CyberdeckLauncher navigation and application management.
-- [ ] Integrate a dedicated physical Home button.
-- [ ] Develop additional applications.
-- [ ] Test applications on Raspberry Pi OS.
-- [ ] Integrate the touchscreen and power hardware.
+- [x] Build MiniNotes and implement note creation, editing, saving, renaming, and deletion.
+- [x] Design MiniNotes’ interface and add its icons, typography, and notebook lines.
+- [x] Complete CyberdeckLauncher navigation and app management.
+- [x] Integrate the physical Home button.
+- [x] Test the applications on Raspberry Pi OS.
+- [x] Integrate the touchscreen and power hardware.
+- [x] Configure Aquarium LS to launch automatically after startup.
+- [ ] Resolve the current MiniTerminal issues.
+- [ ] Build the Music app.
+- [ ] Build the Files app.
 - [ ] Finalize the enclosure and device assembly.
 
-## Design Inspiration
+## Screenshots and Photos
 
-Mini Cyberdeck draws inspiration from:
-
-- Early 2000s portable electronics and digital organizers.
-- Translucent and colorful retro gadgets.
-- Pastel stationery, notebooks, and playful iconography.
-- Soft, rounded typography.
-- Small decorative details such as flowers, stickers, and vines.
-
-The goal is to make the device feel personal, playful, and functional without sacrificing usability.
-
-## Screenshots
-
-Screenshots of MiniNotes and the CyberdeckLauncher will be added as development progresses.
-
-## Project Status
-
-**Active development**
-
-MiniNotes is functional, and work is continuing on the launcher, additional applications, and Raspberry Pi hardware integration.
-
-This project is also a hands-on learning experience in C++, Qt, embedded systems, PCB design, and user-interface development.
+Screenshots of the apps and photos of the physical cyberdeck will be added here as the project develops.
 
 ---
 
-*Made in my spear time with lots of tears and struggles ♡*
+*Made in my spare time with lots of tears and struggles ♡*
