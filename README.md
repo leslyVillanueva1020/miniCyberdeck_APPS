@@ -25,7 +25,7 @@ The physical Home button returns from an app to Aquarium LS with a short press. 
 
 Aquarium LS currently runs on Raspberry Pi OS and starts automatically after the graphical desktop session loads. Raspberry Pi OS remains underneath it for development and maintenance.
 
-See the [Raspberry Pi setup and recovery runbook](docs/raspberry-pi-runbook.md) for startup and recovery instructions.
+See the [Raspberry Pi setup and recovery runbook](docs/runbook.md) for startup and recovery instructions.
 
 ## Project Goals
 
