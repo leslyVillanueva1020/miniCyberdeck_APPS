@@ -71,6 +71,23 @@ See the [Raspberry Pi setup and recovery runbook](docs/runbook.md) for startup a
 ## Screenshots and Photos
 
 Screenshots of the apps and photos of the physical cyberdeck will be added here as the project develops.
+### Aquarium LS Launcher
+
+![Aquarium LS launcher](docs/screenshots/cyberdeckLauncher.png)
+
+### Applications
+
+![MiniNotes](docs/screenshots/miniNotes.png)
+
+![MiniTerminal](docs/screenshots/miniTerminal.png)
+
+![MiniSystem](docs/screenshots/miniSystem.png)
+
+## Hardware
+
+This photo shows the individual components used in the Mini Cyberdeck build.
+
+![Mini Cyberdeck components](docs/screenshots/list_of_components.jpg)
 
 ---
 
