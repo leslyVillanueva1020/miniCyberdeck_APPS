@@ -85,7 +85,7 @@ Screenshots of the apps and photos of the physical cyberdeck will be added here 
 
 ## Hardware
 
-This photo shows the individual components used in the Mini Cyberdeck build.
+This photo shows the individual components used in the Mini Cyberdeck build. The custom pcb, pi sugar air 3, raspberry pi zero 2w, 3.7V 4000mAh LiPo Battery, lcd, and stylus pen.
 
 ![Mini Cyberdeck components](docs/screenshots/list_of_components.jpg)
 
